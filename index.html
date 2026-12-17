@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پنل مدیریت پانتومیم</title>
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
@@ -455,6 +456,30 @@ body.locked .wrap{
  body.immersive .brand h1{font-size:18px}
  body.immersive .pill{display:none}
 }
+
+/* پوسته‌های پنل */
+:root[data-theme="dark"]{color-scheme:dark;--theme-bg:#080d1b;--theme-panel:#151e35ee;--theme-panel2:#1d2945;--theme-text:#f6f7ff;--theme-muted:#aab6d3;--theme-line:#ffffff24;--theme-input:#0b1429;--theme-accent:#59dfdc;--theme-accent2:#42dfad;--theme-page1:#42306d80;--theme-page2:#075d7180;--theme-button:#263656;--theme-login:#111b31f2}
+:root[data-theme="light"]{color-scheme:light;--theme-bg:#f3f6fb;--theme-panel:#ffffffed;--theme-panel2:#edf2f9;--theme-text:#1c2940;--theme-muted:#66758d;--theme-line:#1b35501c;--theme-input:#f7f9fc;--theme-accent:#2787c7;--theme-accent2:#1baf88;--theme-page1:#b9d8f080;--theme-page2:#d5c8f080;--theme-button:#e8eef7;--theme-login:#ffffffef}
+:root[data-theme="emerald"]{color-scheme:dark;--theme-bg:#061b1a;--theme-panel:#0d302dee;--theme-panel2:#16453f;--theme-text:#edfffa;--theme-muted:#a4d1c5;--theme-line:#9fffe02b;--theme-input:#082522;--theme-accent:#50e0bd;--theme-accent2:#8be3a7;--theme-page1:#087b6b66;--theme-page2:#145b4e80;--theme-button:#19564c;--theme-login:#0b2925f5}
+:root[data-theme="purple"]{color-scheme:dark;--theme-bg:#160d25;--theme-panel:#28183fee;--theme-panel2:#382451;--theme-text:#fbf5ff;--theme-muted:#c4afd9;--theme-line:#e7c9ff2b;--theme-input:#1e1230;--theme-accent:#c49aff;--theme-accent2:#f09bd0;--theme-page1:#7543a080;--theme-page2:#3e3a9a70;--theme-button:#493166;--theme-login:#241535f5}
+:root[data-theme="rose"]{color-scheme:dark;--theme-bg:#210f1b;--theme-panel:#351b2bee;--theme-panel2:#4a263a;--theme-text:#fff5fa;--theme-muted:#e0b8cb;--theme-line:#ffd5e52b;--theme-input:#281321;--theme-accent:#ff91ba;--theme-accent2:#ffc078;--theme-page1:#a13d6b80;--theme-page2:#8d542b70;--theme-button:#65334f;--theme-login:#301727f5}
+html[data-theme]{--text:var(--theme-text);--muted:var(--theme-muted);--line:var(--theme-line);--cyan:var(--theme-accent)}
+html[data-theme] body{background:radial-gradient(circle at 5% 0%,var(--theme-page1),transparent 35%),radial-gradient(circle at 95% 30%,var(--theme-page2),transparent 30%),var(--theme-bg);color:var(--theme-text)}
+html[data-theme] .panel{background:var(--theme-panel);border-color:var(--theme-line)}
+html[data-theme] .pill,html[data-theme] .tab,html[data-theme] .stat,html[data-theme] .word,html[data-theme] .status{border-color:var(--theme-line);color:var(--theme-muted)}
+html[data-theme] .tab{background:var(--theme-panel2)}
+html[data-theme] .tab.active{background:linear-gradient(120deg,var(--theme-accent),var(--theme-accent2));color:#10221f;border-color:transparent}
+html[data-theme] input,html[data-theme] select,html[data-theme] textarea{background:var(--theme-input);color:var(--theme-text);border-color:var(--theme-line)}
+html[data-theme] .btn.secondary{background:var(--theme-button);color:var(--theme-text);border-color:var(--theme-line)}
+html[data-theme] .btn:not(.secondary):not(.red){background:linear-gradient(120deg,var(--theme-accent),var(--theme-accent2));color:#10221f}
+html[data-theme] .login-gate{background:radial-gradient(circle at 20% 15%,var(--theme-page1),transparent 38%),radial-gradient(circle at 85% 80%,var(--theme-page2),transparent 34%),var(--theme-bg)}
+html[data-theme] .login-card{background:var(--theme-login);border-color:var(--theme-line);color:var(--theme-text)}
+html[data-theme] .settings-note{border-color:color-mix(in srgb,var(--theme-accent) 35%,transparent);background:color-mix(in srgb,var(--theme-accent) 9%,transparent);color:var(--theme-text)}
+html[data-theme] .fullscreen-btn{background:var(--theme-panel2);border-color:var(--theme-line);color:var(--theme-text)}
+html[data-theme] .muted,html[data-theme] .field span,html[data-theme] .word-meta,html[data-theme] .stat small{color:var(--theme-muted)}
+.theme-preview{display:flex;gap:7px;align-items:center;margin-top:8px}
+.theme-dot{width:17px;height:17px;border-radius:50%;border:2px solid #ffffff55;display:inline-block}
+
 </style>
 </head>
 
@@ -705,16 +730,33 @@ body.locked .wrap{
    ظاهر پنل را برای نمایش بهتر در برنامک ایتا تنظیم کن.
   </p>
 
+  <label class="field">
+   <span>پوسته و رنگ‌بندی پنل</span>
+   <select id="themeSelect">
+    <option value="dark">تیره ـ سرمه‌ای و فیروزه‌ای</option>
+    <option value="light">روشن ـ سفید و آبی</option>
+    <option value="emerald">زمردی ـ سبز و فیروزه‌ای</option>
+    <option value="purple">بنفش ـ یاسی</option>
+    <option value="rose">رز ـ صورتی و گرم</option>
+   </select>
+  </label>
+  <div class="theme-preview" aria-hidden="true">
+   <span class="theme-dot" style="background:#151e35"></span>
+   <span class="theme-dot" style="background:#ffffff"></span>
+   <span class="theme-dot" style="background:#0d8c78"></span>
+   <span class="theme-dot" style="background:#8c62c8"></span>
+   <span class="theme-dot" style="background:#d85d91"></span>
+  </div>
+
   <label class="check">
    <input type="checkbox" id="immersiveEnabled">
    فعال‌بودن حالت تمام‌صفحه
   </label>
 
   <div class="settings-note">
-   در صورت پشتیبانی محیط ایتا، حالت تمام‌صفحه واقعی فعال می‌شود.
-   اگر WebView اجازه ندهد، پنل از حالت نمایشی تمام‌صفحه استفاده می‌کند.
-   برای خروج نیز می‌توانی این گزینه را خاموش کنی.
-   مرورگرها ممکن است ورود خودکار به Fullscreen پس از بارگذاری صفحه را محدود کنند.
+   در برنامک ایتا، درخواست تمام‌صفحه از API رسمی Eitaa.WebApp ارسال می‌شود.
+   اگر نسخه ایتا یا دستگاه از آن پشتیبانی نکند، پیام خطا نمایش داده می‌شود.
+   در مرورگر عادی، از Fullscreen استاندارد مرورگر استفاده می‌شود.
   </div>
 
   <div class="actions">
@@ -1194,93 +1236,164 @@ function scheduleAutoSave(kind){
  },900);
 }
 
-// تنظیم تمام‌صفحه
+// پوسته‌های پنل
+const THEME_STORAGE_KEY='pantomimeAdminTheme';
+const THEME_COLORS={
+ dark:{bg:'#080d1b',header:'#151e35'},
+ light:{bg:'#f3f6fb',header:'#ffffff'},
+ emerald:{bg:'#061b1a',header:'#0d302d'},
+ purple:{bg:'#160d25',header:'#28183f'},
+ rose:{bg:'#210f1b',header:'#351b2b'}
+};
 
+function getEitaaWebApp(){
+ try{return window.Eitaa&&window.Eitaa.WebApp?window.Eitaa.WebApp:null;}
+ catch(_){return null;}
+}
+
+function applyTheme(theme,save=true){
+ const allowed=['dark','light','emerald','purple','rose'];
+ if(!allowed.includes(theme))theme='dark';
+ document.documentElement.setAttribute('data-theme',theme);
+ const selector=$('themeSelect');
+ if(selector)selector.value=theme;
+ if(save){try{localStorage.setItem(THEME_STORAGE_KEY,theme);}catch(_){}}
+
+ const app=getEitaaWebApp();
+ const colors=THEME_COLORS[theme];
+ if(app){
+  try{
+   if(typeof app.setHeaderColor==='function')app.setHeaderColor(colors.header);
+   if(typeof app.setBackgroundColor==='function')app.setBackgroundColor(colors.bg);
+  }catch(_){}
+ }
+}
+
+function loadSavedTheme(){
+ let theme='dark';
+ try{theme=localStorage.getItem(THEME_STORAGE_KEY)||'dark';}catch(_){}
+ applyTheme(theme,false);
+}
+
+// حالت نمایشی گسترده پنل، مستقل از تمام‌صفحه واقعی
 function applyImmersive(enabled){
-
  document.body.classList.toggle('immersive',enabled);
-
  $('immersiveEnabled').checked=enabled;
+ try{localStorage.setItem('pantomimeAdminImmersive',enabled?'1':'0');}catch(_){}
+}
 
- $('fullscreenState').textContent=
-  'وضعیت تمام‌صفحه: '+(enabled?'فعال':'خاموش');
+function updateFullscreenState(isFullscreen,message){
+ $('fullscreenState').textContent=message||
+  ('وضعیت تمام‌صفحه واقعی: '+(isFullscreen?'فعال':'خاموش'));
+ $('fullscreenBtn').textContent=isFullscreen?'⤢ خروج از تمام‌صفحه':'⛶ تمام‌صفحه';
+}
 
- $('fullscreenBtn').textContent=
-  enabled
-   ?'⤢ خروج از حالت تمام‌صفحه'
-   :'⛶ تمام‌صفحه';
-
- try{
-  localStorage.setItem(
-   'pantomimeAdminImmersive',
-   enabled?'1':'0'
-  );
- }catch(_){}
+function showFullscreenError(message){
+ updateFullscreenState(false,'تمام‌صفحه فعال نشد: '+message);
 }
 
 async function toggleFullscreen(enabled){
+ const app=getEitaaWebApp();
 
- applyImmersive(enabled);
-
- if(enabled){
-
-  try{
-
-   if(
-    !document.fullscreenElement &&
-    document.documentElement.requestFullscreen
-   ){
-    await document.documentElement.requestFullscreen();
+ // در محیط ایتا فقط API رسمی خود ایتا فراخوانی می‌شود.
+ if(app){
+  if(enabled){
+   applyImmersive(true);
+   if(typeof app.requestFullScreen==='function'){
+    try{
+     app.requestFullScreen();
+     $('fullscreenState').textContent='درخواست تمام‌صفحه به ایتا ارسال شد؛ در انتظار تأیید...';
+    }catch(err){
+     applyImmersive(false);
+     showFullscreenError(err&&err.message?err.message:'خطا در اجرای درخواست ایتا');
+    }
+   }else{
+    applyImmersive(false);
+    showFullscreenError('این نسخه از کیت ایتا متد requestFullScreen را ندارد.');
    }
-
-  }catch(_){
-   // در بعضی WebViewها Fullscreen API مسدود است.
+  }else{
+   if(typeof app.exitFullScreen==='function'){
+    try{
+     app.exitFullScreen();
+     applyImmersive(false);
+     $('fullscreenState').textContent='درخواست خروج از تمام‌صفحه به ایتا ارسال شد.';
+    }catch(err){
+     showFullscreenError(err&&err.message?err.message:'خطا در خروج از تمام‌صفحه');
+    }
+   }else{
+    applyImmersive(false);
+    updateFullscreenState(false,'متد خروج از تمام‌صفحه در این نسخه ایتا موجود نیست.');
+   }
   }
-
- }else{
-
-  try{
-   if(
-    document.fullscreenElement&&
-    document.exitFullscreen
-   ){
-    await document.exitFullscreen();
-   }
-  }catch(_){}
+  return;
  }
+
+ // در مرورگر عادی از Fullscreen استاندارد مرورگر استفاده می‌شود.
+ if(enabled){
+  applyImmersive(true);
+  try{
+   if(document.documentElement.requestFullscreen){
+    await document.documentElement.requestFullscreen();
+    updateFullscreenState(true,'وضعیت تمام‌صفحه واقعی: فعال (مرورگر)');
+   }else{
+    updateFullscreenState(false,'مرورگر این قابلیت را پشتیبانی نمی‌کند؛ فقط حالت نمایشی فعال است.');
+   }
+  }catch(_){
+   updateFullscreenState(false,'مرورگر اجازه تمام‌صفحه نداد؛ فقط حالت نمایشی فعال است.');
+  }
+ }else{
+  try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();}catch(_){}
+  applyImmersive(false);
+  updateFullscreenState(false,'وضعیت تمام‌صفحه واقعی: خاموش');
+ }
+}
+
+function bindEitaaFullscreenEvents(){
+ const app=getEitaaWebApp();
+ if(!app||typeof app.onEvent!=='function')return;
+
+ app.onEvent('fullscreenChanged',function(){
+  const active=!!app.isFullscreen;
+  applyImmersive(active);
+  updateFullscreenState(active,'وضعیت تمام‌صفحه واقعی ایتا: '+(active?'فعال':'خاموش'));
+ });
+
+ app.onEvent('fullscreenFailed',function(event){
+  const reason=event&&event.error?String(event.error):'خطای نامشخص';
+  applyImmersive(false);
+  showFullscreenError(reason);
+ });
 }
 
 // مقداردهی اولیه
 
 function init(){
 
+ loadSavedTheme();
+
  let savedImmersive=false;
-
- try{
-  savedImmersive=
-   localStorage.getItem('pantomimeAdminImmersive')==='1';
- }catch(_){}
-
+ try{savedImmersive=localStorage.getItem('pantomimeAdminImmersive')==='1';}catch(_){}
+ // درخواست تمام‌صفحه واقعی فقط پس از لمس دکمه انجام می‌شود.
  applyImmersive(savedImmersive);
+ bindEitaaFullscreenEvents();
 
- $('fullscreenBtn').onclick=()=>
-  toggleFullscreen(!document.body.classList.contains('immersive'));
+ $('themeSelect').onchange=e=>applyTheme(e.target.value,true);
 
- $('immersiveEnabled').onchange=e=>
-  toggleFullscreen(e.target.checked);
+ $('fullscreenBtn').onclick=()=>{
+  const app=getEitaaWebApp();
+  const isNative=app?!!app.isFullscreen:!!document.fullscreenElement;
+  toggleFullscreen(!isNative);
+ };
 
- $('exitFullscreenBtn').onclick=()=>
-  toggleFullscreen(false);
+ $('immersiveEnabled').onchange=e=>toggleFullscreen(e.target.checked);
+ $('exitFullscreenBtn').onclick=()=>toggleFullscreen(false);
 
  document.addEventListener('fullscreenchange',()=>{
-
-  if(
-   !document.fullscreenElement&&
-   document.body.classList.contains('immersive')
-  ){
-   applyImmersive(false);
+  if(!getEitaaWebApp()){
+   const active=!!document.fullscreenElement;
+   if(!active)applyImmersive(false);
+   updateFullscreenState(active,'وضعیت تمام‌صفحه واقعی مرورگر: '+(active?'فعال':'خاموش'));
   }
-
  });
 
  // دسته‌بندی‌ها
