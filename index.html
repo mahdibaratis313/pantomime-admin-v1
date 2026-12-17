@@ -461,7 +461,62 @@ input:focus,select:focus,textarea:focus{border-color:#35ad9a;box-shadow:0 0 0 3p
  .brand h1{font-size:18px}
 }
 
+
+
+/* حالت شب و روز */
+body[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#0b1420;
+ --panel:#14232d;
+ --panel2:#1b3039;
+ --line:#29434a;
+ --text:#e8f4f1;
+ --muted:#a0b7b1;
+ --cyan:#63d8c5;
+ --green:#42c7a6;
+ --pink:#f08aa1;
+ --gold:#e8bd68;
+ --red:#ef788b;
+ background:radial-gradient(circle at 8% 0%,#174b4380 0,transparent 35%),radial-gradient(circle at 100% 15%,#183b5680 0,transparent 32%),#0b1420;
+ color:var(--text);
+}
+body[data-theme="dark"] .brand h1{color:#e8f4f1}
+body[data-theme="dark"] .brand p,
+body[data-theme="dark"] .field span,
+body[data-theme="dark"] .muted,
+body[data-theme="dark"] .word-meta,
+body[data-theme="dark"] .stat small{color:#a0b7b1}
+body[data-theme="dark"] .pill,
+body[data-theme="dark"] .connection-tag{background:#183b38;color:#8ce0cf;border-color:#2b5b52}
+body[data-theme="dark"] .panel{background:#14232df2;border-color:#29434a;box-shadow:0 12px 32px #0003}
+body[data-theme="dark"] .tabs{background:#13252b;border-color:#29434a}
+body[data-theme="dark"] .tab{color:#a0b7b1}
+body[data-theme="dark"] .tab.active{background:#203a3d;color:#8ce0cf;border-color:#35645c;box-shadow:0 3px 12px #0003}
+body[data-theme="dark"] input,
+body[data-theme="dark"] select,
+body[data-theme="dark"] textarea{background:#0d1b25;color:#e8f4f1;border-color:#29434a}
+body[data-theme="dark"] input::placeholder{color:#78918a}
+body[data-theme="dark"] .btn.secondary{background:#20363d;color:#d4e7e1;border-color:#355057}
+body[data-theme="dark"] .status{background:#10232b;border-color:#29434a;color:#b5cbc4}
+body[data-theme="dark"] .status.ok{background:#123128;border-color:#28634d;color:#9be7c5}
+body[data-theme="dark"] .status.err{background:#351e29;border-color:#75404c;color:#ffb4c0}
+body[data-theme="dark"] .stat,
+body[data-theme="dark"] .word{background:#192d35;border-color:#2b454b}
+body[data-theme="dark"] .stat b{color:#72d9c2}
+body[data-theme="dark"] .login-gate{background:radial-gradient(circle at 18% 15%,#254d54 0,transparent 38%),radial-gradient(circle at 90% 85%,#26365c 0,transparent 35%),#09121d}
+body[data-theme="dark"] .login-card{background:#14232df5;border-color:#29434a;box-shadow:0 24px 70px #0007;color:#e8f4f1}
+body[data-theme="dark"] .login-card p{color:#a0b7b1}
+body[data-theme="dark"] .login-card input{background:#0d1b25;color:#e8f4f1}
+.head-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.theme-toggle{border:1px solid #cfe4df;background:#fff;color:#267b70;border-radius:13px;padding:9px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.2s}
+.theme-toggle:hover{transform:translateY(-1px);box-shadow:0 5px 14px #244c4215}
+body[data-theme="dark"] .theme-toggle{background:#1b343b;color:#a2e8d8;border-color:#35545a}
+@media(max-width:650px){.head{align-items:center}.head-tools{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}.head-tools .pill{min-width:0;overflow-wrap:anywhere}.theme-toggle{flex-shrink:0}}
+
 </style>
+<script>
+try{document.documentElement.dataset.theme=localStorage.getItem("pantomime-admin-theme")||"light";}catch(e){}
+</script>
 </head>
 
 <body class="locked">
@@ -503,9 +558,12 @@ input:focus,select:focus,textarea:focus{border-color:#35ad9a;box-shadow:0 0 0 3p
   </div>
  </div>
 
- <div class="pill" id="repoBadge">
+ <div class="head-tools">
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="تغییر حالت شب و روز">🌙 حالت شب</button>
+  <div class="pill" id="repoBadge">
    mahdibaratis313 / pantomime-eitaa3
   </div>
+ </div>
 </header>
 
 <div class="panel connection-panel">
@@ -1142,9 +1200,28 @@ function scheduleAutoSave(kind){
  },900);
 }
 
+// مدیریت حالت شب و روز
+
+function applyTheme(theme){
+ const selected=theme==='dark'?'dark':'light';
+ document.body.dataset.theme=selected;
+ document.documentElement.dataset.theme=selected;
+ const button=$('themeToggle');
+ if(button){
+  button.textContent=selected==='dark'?'☀️ حالت روز':'🌙 حالت شب';
+  button.setAttribute('aria-label',selected==='dark'?'فعال‌کردن حالت روز':'فعال‌کردن حالت شب');
+ }
+ try{localStorage.setItem('pantomime-admin-theme',selected);}catch(e){}
+}
+
 // مقداردهی اولیه
 
 function init(){
+
+ applyTheme(document.documentElement.dataset.theme||'light');
+ $('themeToggle').addEventListener('click',()=>{
+  applyTheme(document.body.dataset.theme==='dark'?'light':'dark');
+ });
 
  // دسته‌بندی‌ها
 
