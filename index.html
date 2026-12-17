@@ -4,224 +4,1484 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پنل مدیریت پانتومیم</title>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151e35;--panel2:#1d2945;--line:#ffffff20;--text:#f6f7ff;--muted:#aab6d3;--cyan:#59dfdc;--green:#42dfad;--pink:#ff68a8;--gold:#ffd36b;--red:#ff6b81}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 5% 0%,#42306d80,transparent 35%),radial-gradient(circle at 95% 30%,#075d7180,transparent 30%),linear-gradient(145deg,#080d1b,#111a30);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
-.wrap{max-width:1050px;margin:auto;padding:25px 16px 70px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,#ff66a7,#9675ff,#38d7d2);display:grid;place-items:center;font-size:27px;box-shadow:0 10px 30px #8f5cff55}.brand h1{font-size:21px;margin:0;font-weight:900}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.pill{border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--muted);font-size:12px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:#ffffff0b;color:var(--muted);padding:11px 16px;border-radius:14px;cursor:pointer;font:inherit}.tab.active{background:linear-gradient(120deg,#5b4aa0,#176e80);color:white;border-color:#ffffff40}
-.panel{background:#151e35dd;border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 45px #02061755;backdrop-filter:blur(16px)}h2{font-size:18px;margin:0 0 7px}h3{font-size:15px;margin:0 0 14px}.muted{color:var(--muted);font-size:12px;line-height:2}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:block;margin:12px 0}.field span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}input,select,textarea{width:100%;border:1px solid var(--line);background:#0b1429;color:white;border-radius:13px;padding:12px 13px;font:inherit;outline:none}textarea{min-height:85px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
-.btn{border:0;border-radius:14px;padding:12px 17px;background:linear-gradient(120deg,#ffd56d,#ffb84c);color:#281c08;font:inherit;font-weight:800;cursor:pointer}.btn.secondary{background:#263656;color:white;border:1px solid var(--line)}.btn.green{background:linear-gradient(120deg,#46e3b0,#18bfa0);color:#06251b}.btn.red{background:linear-gradient(120deg,#ff7189,#e94c6b);color:white}.btn.small{padding:7px 11px;font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{padding:12px 14px;border-radius:13px;background:#ffffff0b;border:1px solid var(--line);margin:14px 0;font-size:13px;line-height:1.9;white-space:pre-wrap}.status.ok{border-color:#42dfad66;color:#a8ffe0}.status.err{border-color:#ff6b8166;color:#ffb7c1}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.stat{background:#ffffff0a;border:1px solid var(--line);padding:12px 16px;border-radius:15px;min-width:110px}.stat b{display:block;font-size:20px}.stat small{color:var(--muted)}
-.wordlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:15px}.word{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#ffffff09;border:1px solid var(--line);padding:9px 11px;border-radius:12px;min-width:0}.word-name{overflow-wrap:anywhere;font-size:13px}.word-meta{color:var(--muted);font-size:10px}.word-buttons{display:flex;gap:5px;flex-shrink:0}
 
-    .section{display:none}.section.active{display:block}.hidden{display:none!important}.check{
-    display:flex;align-items:center;gap:9px;margin:13px 0;color:var(--muted);font-size:13px}.check input{width:auto}
-@media(max-width:650px){.grid,.wordlist{grid-template-columns:1fr}.wrap{padding:17px 12px 50px}.panel{padding:16px}.head{align-items:flex-start}}
-
-/* حالت تمام‌صفحه و سازگار با WebView برنامک ایتا */
-:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
-body.immersive{min-height:100dvh;overflow-x:hidden}
-body.immersive .wrap{max-width:none;width:100%;min-height:100dvh;padding:calc(12px + var(--safe-top)) 14px calc(22px + var(--safe-bottom))}
-body.immersive .panel{border-radius:18px}
-body.immersive .head{margin-bottom:14px}
-.fullscreen-btn{border:1px solid #ffffff30;background:#ffffff12;color:#fff;border-radius:13px;padding:9px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
-.fullscreen-btn:active{transform:scale(.98)}
-.settings-note{border:1px solid #59dfdc44;background:#59dfdc0d;padding:12px 14px;border-radius:14px;color:#c9f8f5;font-size:12px;line-height:2;margin:12px 0}
-@media(max-width:650px){
-  body.immersive .wrap{padding-left:10px;padding-right:10px}
-  body.immersive .head{align-items:center}
-  body.immersive .brand h1{font-size:18px}
-  body.immersive .pill{display:none}
+:root{
+ color-scheme:dark;
+ --bg:#0b1020;
+ --panel:#151e35;
+ --panel2:#1d2945;
+ --line:#ffffff20;
+ --text:#f6f7ff;
+ --muted:#aab6d3;
+ --cyan:#59dfdc;
+ --green:#42dfad;
+ --pink:#ff68a8;
+ --gold:#ffd36b;
+ --red:#ff6b81
 }
 
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:
+ radial-gradient(circle at 5% 0%,#42306d80,transparent 35%),
+ radial-gradient(circle at 95% 30%,#075d7180,transparent 30%),
+ linear-gradient(145deg,#080d1b,#111a30);
+ color:var(--text);
+ font-family:Vazirmatn,Tahoma,sans-serif;
+ min-height:100vh
+}
+
+.wrap{
+ max-width:1050px;
+ margin:auto;
+ padding:25px 16px 70px
+}
+
+.head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ margin-bottom:22px
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:13px
+}
+
+.logo{
+ width:52px;
+ height:52px;
+ border-radius:17px;
+ background:linear-gradient(135deg,#ff66a7,#9675ff,#38d7d2);
+ display:grid;
+ place-items:center;
+ font-size:27px;
+ box-shadow:0 10px 30px #8f5cff55
+}
+
+.brand h1{
+ font-size:21px;
+ margin:0;
+ font-weight:900
+}
+
+.brand p{
+ margin:3px 0 0;
+ color:var(--muted);
+ font-size:12px
+}
+
+.pill{
+ border:1px solid var(--line);
+ border-radius:30px;
+ padding:8px 13px;
+ color:var(--muted);
+ font-size:12px
+}
+
+.tabs{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:20px 0
+}
+
+.tab{
+ border:1px solid var(--line);
+ background:#ffffff0b;
+ color:var(--muted);
+ padding:11px 16px;
+ border-radius:14px;
+ cursor:pointer;
+ font:inherit
+}
+
+.tab.active{
+ background:linear-gradient(120deg,#5b4aa0,#176e80);
+ color:white;
+ border-color:#ffffff40
+}
+
+.panel{
+ background:#151e35dd;
+ border:1px solid var(--line);
+ border-radius:22px;
+ padding:20px;
+ margin:14px 0;
+ box-shadow:0 18px 45px #02061755;
+ backdrop-filter:blur(16px)
+}
+
+h2{
+ font-size:18px;
+ margin:0 0 7px
+}
+
+h3{
+ font-size:15px;
+ margin:0 0 14px
+}
+
+.muted{
+ color:var(--muted);
+ font-size:12px;
+ line-height:2
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px
+}
+
+.field{
+ display:block;
+ margin:12px 0
+}
+
+.field span{
+ display:block;
+ color:var(--muted);
+ font-size:12px;
+ margin-bottom:7px
+}
+
+input,select,textarea{
+ width:100%;
+ border:1px solid var(--line);
+ background:#0b1429;
+ color:white;
+ border-radius:13px;
+ padding:12px 13px;
+ font:inherit;
+ outline:none
+}
+
+textarea{
+ min-height:85px;
+ resize:vertical
+}
+
+input:focus,select:focus,textarea:focus{
+ border-color:var(--cyan)
+}
+
+.btn{
+ border:0;
+ border-radius:14px;
+ padding:12px 17px;
+ background:linear-gradient(120deg,#ffd56d,#ffb84c);
+ color:#281c08;
+ font:inherit;
+ font-weight:800;
+ cursor:pointer
+}
+
+.btn.secondary{
+ background:#263656;
+ color:white;
+ border:1px solid var(--line)
+}
+
+.btn.green{
+ background:linear-gradient(120deg,#46e3b0,#18bfa0);
+ color:#06251b
+}
+
+.btn.red{
+ background:linear-gradient(120deg,#ff7189,#e94c6b);
+ color:white
+}
+
+.btn.small{
+ padding:7px 11px;
+ font-size:12px
+}
+
+.actions{
+ display:flex;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-top:14px
+}
+
+.status{
+ padding:12px 14px;
+ border-radius:13px;
+ background:#ffffff0b;
+ border:1px solid var(--line);
+ margin:14px 0;
+ font-size:13px;
+ line-height:1.9;
+ white-space:pre-wrap
+}
+
+.status.ok{
+ border-color:#42dfad66;
+ color:#a8ffe0
+}
+
+.status.err{
+ border-color:#ff6b8166;
+ color:#ffb7c1
+}
+
+.stats{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:14px
+}
+
+.stat{
+ background:#ffffff0a;
+ border:1px solid var(--line);
+ padding:12px 16px;
+ border-radius:15px;
+ min-width:110px
+}
+
+.stat b{
+ display:block;
+ font-size:20px
+}
+
+.stat small{
+ color:var(--muted)
+}
+
+.wordlist{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin-top:15px
+}
+
+.word{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ background:#ffffff09;
+ border:1px solid var(--line);
+ padding:9px 11px;
+ border-radius:12px;
+ min-width:0
+}
+
+.word-name{
+ overflow-wrap:anywhere;
+ font-size:13px
+}
+
+.word-meta{
+ color:var(--muted);
+ font-size:10px
+}
+
+.word-buttons{
+ display:flex;
+ gap:5px;
+ flex-shrink:0
+}
+
+.section{display:none}
+.section.active{display:block}
+.hidden{display:none!important}
+
+.check{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ margin:13px 0;
+ color:var(--muted);
+ font-size:13px
+}
+
+.check input{width:auto}
+
+@media(max-width:650px){
+ .grid,.wordlist{grid-template-columns:1fr}
+ .wrap{padding:17px 12px 50px}
+ .panel{padding:16px}
+ .head{align-items:flex-start}
+}
+
+/* حالت تمام‌صفحه */
+
+:root{
+ --safe-top:env(safe-area-inset-top,0px);
+ --safe-bottom:env(safe-area-inset-bottom,0px)
+}
+
+body.immersive{
+ min-height:100dvh;
+ overflow-x:hidden
+}
+
+body.immersive .wrap{
+ max-width:none;
+ width:100%;
+ min-height:100dvh;
+ padding:calc(12px + var(--safe-top)) 14px calc(22px + var(--safe-bottom))
+}
+
+body.immersive .panel{border-radius:18px}
+body.immersive .head{margin-bottom:14px}
+
+.fullscreen-btn{
+ border:1px solid #ffffff30;
+ background:#ffffff12;
+ color:#fff;
+ border-radius:13px;
+ padding:9px 12px;
+ font:inherit;
+ font-size:12px;
+ cursor:pointer;
+ white-space:nowrap
+}
+
+.fullscreen-btn:active{transform:scale(.98)}
+
+.settings-note{
+ border:1px solid #59dfdc44;
+ background:#59dfdc0d;
+ padding:12px 14px;
+ border-radius:14px;
+ color:#c9f8f5;
+ font-size:12px;
+ line-height:2;
+ margin:12px 0
+}
+
+/* صفحه ورود */
+
+.login-gate{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ display:grid;
+ place-items:center;
+ padding:22px;
+ background:
+ radial-gradient(circle at 20% 15%,#514080aa,transparent 38%),
+ radial-gradient(circle at 85% 80%,#08778a88,transparent 34%),
+ #070b17
+}
+
+.login-card{
+ width:min(100%,420px);
+ padding:28px;
+ border:1px solid #ffffff24;
+ border-radius:26px;
+ background:#111b31f2;
+ box-shadow:0 28px 90px #0009;
+ backdrop-filter:blur(22px);
+ text-align:center
+}
+
+.login-logo{
+ width:72px;
+ height:72px;
+ margin:0 auto 15px;
+ border-radius:23px;
+ display:grid;
+ place-items:center;
+ font-size:36px;
+ background:linear-gradient(135deg,#ff66a7,#9675ff,#38d7d2);
+ box-shadow:0 12px 35px #8f5cff55
+}
+
+.login-card h1{
+ font-size:22px;
+ margin:0 0 7px
+}
+
+.login-card p{
+ color:var(--muted);
+ font-size:12px;
+ line-height:2;
+ margin:0 0 18px
+}
+
+.login-card input{
+ text-align:center;
+ letter-spacing:2px
+}
+
+.login-card .btn{
+ width:100%;
+ margin-top:12px
+}
+
+.login-error{
+ min-height:24px;
+ color:#ff9eae;
+ font-size:12px;
+ margin-top:10px
+}
+
+body.locked{overflow:hidden}
+
+body.locked .wrap{
+ filter:blur(5px);
+ pointer-events:none;
+ user-select:none
+}
+
+@media(max-width:500px){
+ .login-card{
+  padding:23px 18px;
+  border-radius:22px
+ }
+}
+
+@media(max-width:650px){
+ body.immersive .wrap{
+  padding-left:10px;
+  padding-right:10px
+ }
+
+ body.immersive .head{align-items:center}
+ body.immersive .brand h1{font-size:18px}
+ body.immersive .pill{display:none}
+}
 </style>
 </head>
-<body>
-<div class="wrap">
-<header class="head"><div class="brand"><div class="logo">🎭</div><div><h1>پنل مدیریت پانتومیم</h1><p>مدیریت واژه‌ها و تبلیغات از طریق GitHub</p></div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="fullscreen-btn" id="fullscreenBtn" type="button">⛶ تمام‌صفحه</button><div class="pill" id="repoBadge">mahdibaratis313 / pantomime-eitaa3</div></div></header>
-<div class="panel">
-<h2>اتصال به مخزن</h2>
-<p class="muted">یک‌بار متصل شو؛ بعد از آن افزودن، ویرایش، حذف و تغییر تنظیمات به‌طور خودکار در GitHub ثبت می‌شود.</p>
-<div class="muted">اتصال به GitHub به‌صورت خودکار انجام می‌شود.</div>
-<div class="status" id="status">هنوز به GitHub متصل نشده‌ای.</div>
-<div class="stats"><div class="stat"><b id="wordCount">—</b><small>واژه بارگذاری‌شده</small></div><div class="stat"><b id="catCount">—</b><small>دسته‌بندی</small></div><div class="stat"><b id="shaShort">—</b><small>نسخه فایل</small></div></div>
-</div>
-<nav class="tabs"><button class="tab active" data-tab="words">📚 مدیریت واژه‌ها</button><button class="tab" data-tab="ads">🖼️ مدیریت تبلیغ</button><button class="tab" data-tab="channel">📣 کانال رسمی</button><button class="tab" data-tab="settings">⚙️ تنظیمات</button></nav>
-<section class="section active" id="words">
-<div class="panel">
-<h2>افزودن واژه جدید</h2><p class="muted">واژه به بانک اصلی بازی اضافه می‌شود و پس از انتشار در انتخاب کلمات بازی استفاده خواهد شد.</p>
-<div class="grid">
-<label class="field"><span>واژه یا عبارت</span><input id="newWord" placeholder="مثلاً: میدان نقش جهان"></label>
-<label class="field"><span>دسته‌بندی</span><select id="newCat"></select></label>
-<label class="field"><span>درجه سختی</span><select id="newLevel"><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">سخت</option><option value="very">خیلی سخت</option></select></label>
-</div><div class="actions"><button class="btn" id="addWordBtn">افزودن و ثبت خودکار</button></div>
-</div>
-<div class="panel"><h2>فهرست واژه‌ها</h2><p class="muted">برای ویرایش یا حذف هر واژه از دکمه کنار آن استفاده کن.</p>
-<div class="grid"><label class="field"><span>فیلتر دسته‌بندی</span><select id="filterCat"><option value="">همه دسته‌ها</option></select></label><label class="field"><span>جست‌وجو</span><input id="searchWord" placeholder="نام واژه را بنویس..."></label></div>
-<div class="wordlist" id="wordList"></div>
-</div></section>
-<section class="section" id="ads">
-<div class="panel"><h2>تنظیمات بنر تبلیغاتی</h2><p class="muted">آدرس تصویر باید مستقیم و قابل نمایش در مرورگر باشد.</p>
-<label class="check"><input type="checkbox" id="adEnabled"> نمایش بنر تبلیغاتی فعال باشد</label>
-<label class="field"><span>آدرس تصویر بنر</span><input id="adImage" placeholder="https://..."></label>
-<label class="field"><span>لینک مقصد با لمس بنر</span><input id="adLink" placeholder="https://..."></label>
-<label class="field"><span>متن جایگزین تصویر</span><input id="adAlt"></label>
-<div class="muted" id="adAutoState">تغییرات این بخش به‌صورت خودکار ثبت می‌شوند.</div>
-</div></section>
-<section class="section" id="channel">
-<div class="panel"><h2>تنظیمات کانال رسمی</h2>
-<label class="check"><input type="checkbox" id="channelEnabled"> نمایش کانال فعال باشد</label>
-<div class="grid"><label class="field"><span>عنوان کانال</span><input id="channelTitle"></label><label class="field"><span>متن دکمه</span><input id="channelAction"></label></div>
-<label class="field"><span>توضیحات</span><input id="channelDescription"></label>
-<label class="field"><span>آدرس تصویر یا نشان کانال</span><input id="channelImage"></label>
-<label class="field"><span>لینک کانال</span><input id="channelLink"></label>
-<div class="muted" id="channelAutoState">تغییرات این بخش به‌صورت خودکار ثبت می‌شوند.</div>
-</div></section>
 
-<section class="section" id="settings">
-  <div class="panel">
-    <h2>تنظیمات نمایش پنل</h2>
-    <p class="muted">ظاهر پنل را برای نمایش بهتر در برنامک ایتا تنظیم کن.</p>
-    <label class="check"><input type="checkbox" id="immersiveEnabled"> فعال‌بودن حالت تمام‌صفحه</label>
-    <div class="settings-note">
-      در صورت پشتیبانی محیط ایتا، حالت تمام‌صفحه واقعی فعال می‌شود. اگر WebView اجازه ندهد،
-      پنل از حالت نمایشیِ تمام‌صفحه استفاده می‌کند. برای خروج نیز می‌توانی این گزینه را خاموش کنی.
-      مرورگرها ممکن است ورود خودکار به Fullscreen پس از بارگذاری صفحه را محدود کنند.
-    </div>
-    <div class="actions">
-      <button class="btn secondary" id="exitFullscreenBtn" type="button">خروج از تمام‌صفحه</button>
-    </div>
-    <p class="muted" id="fullscreenState">وضعیت تمام‌صفحه: خاموش</p>
+<body class="locked">
+
+<!-- صفحه ورود مدیر -->
+
+<div class="login-gate" id="loginGate">
+ <form class="login-card" id="loginForm">
+  <div class="login-logo">🎭</div>
+  <h1>ورود مدیر</h1>
+  <p>برای ورود به پنل مدیریت پانتومیم، رمز عبور خود را وارد کن.</p>
+
+  <input
+   id="loginPassword"
+   type="password"
+   placeholder="رمز عبور مدیریت"
+   autocomplete="current-password"
+   required
+  >
+
+  <button class="btn green" id="loginButton" type="submit">
+   ورود به پنل
+  </button>
+
+  <div class="login-error" id="loginError"></div>
+ </form>
+</div>
+
+<!-- بدنه پنل -->
+
+<div class="wrap">
+
+<header class="head">
+ <div class="brand">
+  <div class="logo">🎭</div>
+  <div>
+   <h1>پنل مدیریت پانتومیم</h1>
+   <p>مدیریت واژه‌ها و تبلیغات از طریق GitHub</p>
   </div>
+ </div>
+
+ <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+  <button class="fullscreen-btn" id="fullscreenBtn" type="button">
+   ⛶ تمام‌صفحه
+  </button>
+  <div class="pill" id="repoBadge">
+   mahdibaratis313 / pantomime-eitaa3
+  </div>
+ </div>
+</header>
+
+<div class="panel">
+ <h2>اتصال به مخزن</h2>
+
+ <p class="muted">
+  یک‌بار متصل شو؛ بعد از آن افزودن، ویرایش، حذف و تغییر تنظیمات
+  به‌طور خودکار در GitHub ثبت می‌شود.
+ </p>
+
+ <div class="muted">
+  اتصال به GitHub به‌صورت خودکار انجام می‌شود.
+ </div>
+
+ <div class="status" id="status">
+  هنوز به GitHub متصل نشده‌ای.
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <b id="wordCount">—</b>
+   <small>واژه بارگذاری‌شده</small>
+  </div>
+
+  <div class="stat">
+   <b id="catCount">—</b>
+   <small>دسته‌بندی</small>
+  </div>
+
+  <div class="stat">
+   <b id="shaShort">—</b>
+   <small>نسخه فایل</small>
+  </div>
+ </div>
+</div>
+
+<nav class="tabs">
+ <button class="tab active" data-tab="words">📚 مدیریت واژه‌ها</button>
+ <button class="tab" data-tab="ads">🖼️ مدیریت تبلیغ</button>
+ <button class="tab" data-tab="channel">📣 کانال رسمی</button>
+ <button class="tab" data-tab="settings">⚙️ تنظیمات</button>
+</nav>
+
+<!-- مدیریت واژه‌ها -->
+
+<section class="section active" id="words">
+
+ <div class="panel">
+  <h2>افزودن واژه جدید</h2>
+
+  <p class="muted">
+   واژه به بانک اصلی بازی اضافه می‌شود و پس از انتشار
+   در انتخاب کلمات بازی استفاده خواهد شد.
+  </p>
+
+  <div class="grid">
+   <label class="field">
+    <span>واژه یا عبارت</span>
+    <input id="newWord" placeholder="مثلاً: میدان نقش جهان">
+   </label>
+
+   <label class="field">
+    <span>دسته‌بندی</span>
+    <select id="newCat"></select>
+   </label>
+
+   <label class="field">
+    <span>درجه سختی</span>
+    <select id="newLevel">
+     <option value="easy">آسان</option>
+     <option value="medium">متوسط</option>
+     <option value="hard">سخت</option>
+     <option value="very">خیلی سخت</option>
+    </select>
+   </label>
+  </div>
+
+  <div class="actions">
+   <button class="btn" id="addWordBtn">
+    افزودن و ثبت خودکار
+   </button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>فهرست واژه‌ها</h2>
+
+  <p class="muted">
+   برای ویرایش یا حذف هر واژه از دکمه کنار آن استفاده کن.
+  </p>
+
+  <div class="grid">
+   <label class="field">
+    <span>فیلتر دسته‌بندی</span>
+    <select id="filterCat">
+     <option value="">همه دسته‌ها</option>
+    </select>
+   </label>
+
+   <label class="field">
+    <span>جست‌وجو</span>
+    <input id="searchWord" placeholder="نام واژه را بنویس...">
+   </label>
+  </div>
+
+  <div class="wordlist" id="wordList"></div>
+ </div>
+
 </section>
 
-<p class="muted">پنل از طریق Cloudflare Worker به GitHub وصل می‌شود؛ توکن GitHub در Worker نگهداری می‌شود.</p>
+<!-- مدیریت تبلیغات -->
+
+<section class="section" id="ads">
+ <div class="panel">
+  <h2>تنظیمات بنر تبلیغاتی</h2>
+
+  <p class="muted">
+   آدرس تصویر باید مستقیم و قابل نمایش در مرورگر باشد.
+  </p>
+
+  <label class="check">
+   <input type="checkbox" id="adEnabled">
+   نمایش بنر تبلیغاتی فعال باشد
+  </label>
+
+  <label class="field">
+   <span>آدرس تصویر بنر</span>
+   <input id="adImage" placeholder="https://...">
+  </label>
+
+  <label class="field">
+   <span>لینک مقصد با لمس بنر</span>
+   <input id="adLink" placeholder="https://...">
+  </label>
+
+  <label class="field">
+   <span>متن جایگزین تصویر</span>
+   <input id="adAlt">
+  </label>
+
+  <div class="muted" id="adAutoState">
+   تغییرات این بخش به‌صورت خودکار ثبت می‌شوند.
+  </div>
+ </div>
+</section>
+
+<!-- کانال رسمی -->
+
+<section class="section" id="channel">
+ <div class="panel">
+  <h2>تنظیمات کانال رسمی</h2>
+
+  <label class="check">
+   <input type="checkbox" id="channelEnabled">
+   نمایش کانال فعال باشد
+  </label>
+
+  <div class="grid">
+   <label class="field">
+    <span>عنوان کانال</span>
+    <input id="channelTitle">
+   </label>
+
+   <label class="field">
+    <span>متن دکمه</span>
+    <input id="channelAction">
+   </label>
+  </div>
+
+  <label class="field">
+   <span>توضیحات</span>
+   <input id="channelDescription">
+  </label>
+
+  <label class="field">
+   <span>آدرس تصویر یا نشان کانال</span>
+   <input id="channelImage">
+  </label>
+
+  <label class="field">
+   <span>لینک کانال</span>
+   <input id="channelLink">
+  </label>
+
+  <div class="muted" id="channelAutoState">
+   تغییرات این بخش به‌صورت خودکار ثبت می‌شوند.
+  </div>
+ </div>
+</section>
+
+<!-- تنظیمات -->
+
+<section class="section" id="settings">
+ <div class="panel">
+  <h2>تنظیمات نمایش پنل</h2>
+
+  <p class="muted">
+   ظاهر پنل را برای نمایش بهتر در برنامک ایتا تنظیم کن.
+  </p>
+
+  <label class="check">
+   <input type="checkbox" id="immersiveEnabled">
+   فعال‌بودن حالت تمام‌صفحه
+  </label>
+
+  <div class="settings-note">
+   در صورت پشتیبانی محیط ایتا، حالت تمام‌صفحه واقعی فعال می‌شود.
+   اگر WebView اجازه ندهد، پنل از حالت نمایشی تمام‌صفحه استفاده می‌کند.
+   برای خروج نیز می‌توانی این گزینه را خاموش کنی.
+   مرورگرها ممکن است ورود خودکار به Fullscreen پس از بارگذاری صفحه را محدود کنند.
+  </div>
+
+  <div class="actions">
+   <button class="btn secondary" id="exitFullscreenBtn" type="button">
+    خروج از تمام‌صفحه
+   </button>
+  </div>
+
+  <p class="muted" id="fullscreenState">
+   وضعیت تمام‌صفحه: خاموش
+  </p>
+ </div>
+</section>
+
+<p class="muted">
+ پنل از طریق Cloudflare Worker به GitHub وصل می‌شود؛
+ توکن GitHub در Worker نگهداری می‌شود.
+</p>
+
 </div>
+
 <script>
 'use strict';
+
 // تنظیمات مخزن پروژه
+
 const OWNER='mahdibaratis313';
 const REPO='pantomime-eitaa3';
 const BRANCH='main';
 const FILE_PATH='index.html';
-// آدرس Worker مدیریت‌شده در Cloudflare
+
+// آدرس Worker در Cloudflare
+
 const WORKER_URL='https://pantomime-eitaa-api.mahdibarati-s313.workers.dev';
+
 let ADMIN_PASSWORD='';
 
-const CATEGORIES=[['animals','حیوانات'],['jobs','مشاغل'],['objects','اشیا و وسایل'],['food','خوراکی‌ها'],['sports','ورزش‌ها'],['nature','طبیعت'],['places','مکان‌ها'],['people','شخصیت‌ها'],['vehicles','وسایل نقلیه'],['proverbs','ضرب‌المثل‌ها'],['phrases','عبارت‌ها'],['arts','هنر و سرگرمی']];
-const LEVELS=[['easy','آسان'],['medium','متوسط'],['hard','سخت'],['very','خیلی سخت']];
-let sourceText='',fileSha='',wordRows=[],dirty=false;
+const CATEGORIES=[
+ ['animals','حیوانات'],
+ ['jobs','مشاغل'],
+ ['objects','اشیا و وسایل'],
+ ['food','خوراکی‌ها'],
+ ['sports','ورزش‌ها'],
+ ['nature','طبیعت'],
+ ['places','مکان‌ها'],
+ ['people','شخصیت‌ها'],
+ ['vehicles','وسایل نقلیه'],
+ ['proverbs','ضرب‌المثل‌ها'],
+ ['phrases','عبارت‌ها'],
+ ['arts','هنر و سرگرمی']
+];
+
+const LEVELS=[
+ ['easy','آسان'],
+ ['medium','متوسط'],
+ ['hard','سخت'],
+ ['very','خیلی سخت']
+];
+
+let sourceText='';
+let fileSha='';
+let wordRows=[];
+let dirty=false;
+
 const $=id=>document.getElementById(id);
-function status(msg,type=''){ $('status').className='status '+type; $('status').textContent=msg; }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function decodeBase64(b64){const bin=atob(b64.replace(/\s/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder('utf-8').decode(bytes);}
-function encodeBase64(str){const bytes=new TextEncoder().encode(str);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin);}
-async function api(method,body){
- if(!ADMIN_PASSWORD){
-   ADMIN_PASSWORD=prompt('رمز مدیریت پنل را وارد کن:')||'';
-   if(!ADMIN_PASSWORD)throw new Error('رمز مدیریت وارد نشد.');
+
+function status(msg,type=''){
+ $('status').className='status '+type;
+ $('status').textContent=msg;
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function decodeBase64(b64){
+ const bin=atob(b64.replace(/\s/g,''));
+ const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+ return new TextDecoder('utf-8').decode(bytes);
+}
+
+function encodeBase64(str){
+ const bytes=new TextEncoder().encode(str);
+ let bin='';
+
+ for(let i=0;i<bytes.length;i+=0x8000){
+  bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
  }
+
+ return btoa(bin);
+}
+
+// تبدیل رمز فارسی به Base64 برای ارسال امن از نظر قالب Header
+
+function toBase64Utf8(value){
+ const bytes=new TextEncoder().encode(value);
+ let binary='';
+
+ for(let i=0;i<bytes.length;i++){
+  binary+=String.fromCharCode(bytes[i]);
+ }
+
+ return btoa(binary);
+}
+
+// ارتباط با Cloudflare Worker
+
+async function api(method,body){
+
+ if(!ADMIN_PASSWORD){
+  throw new Error('ابتدا با رمز مدیریت وارد شو.');
+ }
+
  const r=await fetch(WORKER_URL+'/admin/index.html',{
-   method,
-   headers:{'Accept':'application/json','Content-Type':'application/json','X-Admin-Password':ADMIN_PASSWORD},
-   body:body?JSON.stringify(body):undefined
+  method,
+
+  headers:{
+   'Accept':'application/json',
+   'Content-Type':'application/json',
+   'X-Admin-Password-B64':toBase64Utf8(ADMIN_PASSWORD)
+  },
+
+  body:body?JSON.stringify(body):undefined
  });
+
  const data=await r.json().catch(()=>({}));
- if(r.status===401) { ADMIN_PASSWORD=''; throw new Error('رمز مدیریت اشتباه است. دوباره تلاش کن.'); }
- if(!r.ok)throw new Error(data.message||('خطای Worker: '+r.status));
+
+ if(r.status===401){
+  ADMIN_PASSWORD='';
+  throw new Error('رمز عبور اشتباه است یا نشست معتبر نیست. دوباره وارد شو.');
+ }
+
+ if(!r.ok){
+  throw new Error(data.message||('خطای Worker: '+r.status));
+ }
+
  return data;
 }
-function getBlock(name){const re=new RegExp('const '+name+'\\s*=\\s*\\{([\\s\\S]*?)\\n\\};');const m=sourceText.match(re);if(!m)throw new Error('بخش '+name+' در فایل پیدا نشد.');return m[0];}
-function readConfig(name){
- const block=getBlock(name),obj={};
- for(const key of ['enabled','image','link','alt','title','description','actionText','fallbackIcon']){
-   const m=block.match(new RegExp('(?:^|\\n)\\s*'+key+'\\s*:\\s*(true|false|"[^"\\n]*"|\\x27[^\\x27]*\\x27)'));
-   if(!m)continue;
-   if(m[1]==='true'||m[1]==='false')obj[key]=m[1]==='true';
-   else obj[key]=m[1][0]==='"'?m[1].slice(1,-1):m[1].slice(1,-1);
+
+// خواندن تنظیمات از فایل اصلی
+
+function getBlock(name){
+
+ const re=new RegExp(
+  'const '+name+'\\s*=\\s*\\{([\\s\\S]*?)\\n\\};'
+ );
+
+ const m=sourceText.match(re);
+
+ if(!m){
+  throw new Error('بخش '+name+' در فایل پیدا نشد.');
  }
+
+ return m[0];
+}
+
+function readConfig(name){
+
+ const block=getBlock(name);
+ const obj={};
+
+ for(const key of [
+  'enabled',
+  'image',
+  'link',
+  'alt',
+  'title',
+  'description',
+  'actionText',
+  'fallbackIcon'
+ ]){
+
+  const m=block.match(new RegExp(
+   '(?:^|\\n)\\s*'+key+
+   '\\s*:\\s*(true|false|"[^"\\n]*"|\\x27[^\\x27]*\\x27)'
+  ));
+
+  if(!m)continue;
+
+  if(m[1]==='true'||m[1]==='false'){
+   obj[key]=m[1]==='true';
+  }else{
+   obj[key]=m[1].slice(1,-1);
+  }
+ }
+
  return obj;
 }
-function writeConfig(name,values){const keys=Object.keys(values);const body='const '+name+' = {\\n'+keys.map(k=>'  '+k+': '+(typeof values[k]==='boolean'?values[k]:JSON.stringify(values[k]))).join(',\\n')+'\\n};';sourceText=sourceText.replace(getBlock(name),body);}
+
+function writeConfig(name,values){
+
+ const keys=Object.keys(values);
+
+ const body='const '+name+' = {\\n'+
+  keys.map(k=>
+   '  '+k+': '+
+   (typeof values[k]==='boolean'
+    ? values[k]
+    : JSON.stringify(values[k]))
+  ).join(',\\n')+
+  '\\n};';
+
+ sourceText=sourceText.replace(getBlock(name),body);
+}
+
+// خواندن واژه‌ها
+
 function parseWords(){
+
  const re=/addWords\('([^']+)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*\);/g;
- wordRows=[];let m;
- while((m=re.exec(sourceText))){for(let i=1;i<=4;i++){const level=LEVELS[i-1][0];m[i+1].split('|').filter(Boolean).forEach((word,index)=>wordRows.push({cat:m[1],level,word,index}));}}
- $('wordCount').textContent=wordRows.length.toLocaleString('fa-IR');$('catCount').textContent=new Set(wordRows.map(w=>w.cat)).size.toLocaleString('fa-IR');
+
+ wordRows=[];
+
+ let m;
+
+ while((m=re.exec(sourceText))){
+
+  for(let i=1;i<=4;i++){
+
+   const level=LEVELS[i-1][0];
+
+   m[i+1].split('|')
+    .filter(Boolean)
+    .forEach((word,index)=>{
+     wordRows.push({
+      cat:m[1],
+      level,
+      word,
+      index
+     });
+    });
+  }
+ }
+
+ $('wordCount').textContent=
+  wordRows.length.toLocaleString('fa-IR');
+
+ $('catCount').textContent=
+  new Set(wordRows.map(w=>w.cat)).size.toLocaleString('fa-IR');
 }
-function replaceCategoryLevel(cat,level,words){
- const re=new RegExp("addWords\\('"+cat+"'\\s*,\\s*'((?:\\\\.|[^'])*)'\\s*,\\s*'((?:\\\\.|[^'])*)'\\s*,\\s*'((?:\\\\.|[^'])*)'\\s*,\\s*'((?:\\\\.|[^'])*)'\\s*\\);");
- const m=sourceText.match(re);if(!m)throw new Error('دستور واژه‌های این دسته پیدا نشد: '+cat);
- const ix=LEVELS.findIndex(x=>x[0]===level)+1;const args=m.slice(1).map((v,i)=>i===ix?words.join('|'):v);
- const replacement="addWords('"+cat+"','"+args[0]+"','"+args[1]+"','"+args[2]+"','"+args[3]+"');";
- sourceText=sourceText.replace(m[0],replacement);
-}
+
+// به‌روزرسانی فهرست
+
 function refreshList(){
- const q=$('searchWord').value.trim().toLowerCase(),cat=$('filterCat').value;
- const rows=wordRows.filter(w=>(!cat||w.cat===cat)&&(!q||w.word.toLowerCase().includes(q)));
- $('wordList').innerHTML=rows.map(w=>`<div class="word"><div><div class="word-name">${esc(w.word)}</div><div class="word-meta">${esc(CATEGORIES.find(c=>c[0]===w.cat)?.[1]||w.cat)} · ${esc(LEVELS.find(l=>l[0]===w.level)?.[1]||w.level)}</div></div><div class="word-buttons"><button class="btn small secondary" data-edit="${esc(w.cat)}|${w.level}|${encodeURIComponent(w.word)}">ویرایش</button><button class="btn small red" data-del="${esc(w.cat)}|${w.level}|${encodeURIComponent(w.word)}">حذف</button></div></div>`).join('')||'<div class="muted">واژه‌ای پیدا نشد.</div>';
+
+ const q=$('searchWord').value.trim().toLowerCase();
+ const cat=$('filterCat').value;
+
+ const rows=wordRows.filter(w=>
+  (!cat||w.cat===cat)&&
+  (!q||w.word.toLowerCase().includes(q))
+ );
+
+ $('wordList').innerHTML=rows.map(w=>`
+  <div class="word">
+   <div>
+    <div class="word-name">${esc(w.word)}</div>
+    <div class="word-meta">
+     ${esc(CATEGORIES.find(c=>c[0]===w.cat)?.[1]||w.cat)}
+     ·
+     ${esc(LEVELS.find(l=>l[0]===w.level)?.[1]||w.level)}
+    </div>
+   </div>
+
+   <div class="word-buttons">
+    <button class="btn small secondary"
+     data-edit="${esc(w.cat)}|${w.level}|${encodeURIComponent(w.word)}">
+     ویرایش
+    </button>
+
+    <button class="btn small red"
+     data-del="${esc(w.cat)}|${w.level}|${encodeURIComponent(w.word)}">
+     حذف
+    </button>
+   </div>
+  </div>
+ `).join('')||'<div class="muted">واژه‌ای پیدا نشد.</div>';
 }
-function setDirty(){dirty=true;status('تغییرات انجام شده‌اند اما هنوز در GitHub ذخیره نشده‌اند.','');}
+
+// نمایش تنظیمات
+
 function loadConfigUI(){
- const a=readConfig('ADVERTISEMENT_CONFIG');$('adEnabled').checked=!!a.enabled;$('adImage').value=a.image||'';$('adLink').value=a.link||'';$('adAlt').value=a.alt||'';
- const c=readConfig('OFFICIAL_CHANNEL_CONFIG');$('channelEnabled').checked=!!c.enabled;$('channelTitle').value=c.title||'';$('channelDescription').value=c.description||'';$('channelAction').value=c.actionText||'';$('channelImage').value=c.image||'';$('channelLink').value=c.link||'';
+
+ const a=readConfig('ADVERTISEMENT_CONFIG');
+
+ $('adEnabled').checked=!!a.enabled;
+ $('adImage').value=a.image||'';
+ $('adLink').value=a.link||'';
+ $('adAlt').value=a.alt||'';
+
+ const c=readConfig('OFFICIAL_CHANNEL_CONFIG');
+
+ $('channelEnabled').checked=!!c.enabled;
+ $('channelTitle').value=c.title||'';
+ $('channelDescription').value=c.description||'';
+ $('channelAction').value=c.actionText||'';
+ $('channelImage').value=c.image||'';
+ $('channelLink').value=c.link||'';
 }
+
+// دریافت فایل از GitHub
+
 async function load(){
- if(!GITHUB_TOKEN||GITHUB_TOKEN==='PASTE_YOUR_GITHUB_TOKEN_HERE'){status('ابتدا مقدار GITHUB_TOKEN را در کد همین فایل با توکن خودت جایگزین کن.','err');return;}
- try{status('در حال دریافت index.html از GitHub...');const d=await api('GET');sourceText=decodeBase64(d.content);fileSha=d.sha;$('shaShort').textContent=fileSha.slice(0,7);parseWords();loadConfigUI();refreshList();dirty=false;status('اتصال موفق بود. فایل اصلی با موفقیت خوانده شد.','ok');}
- catch(e){status('اتصال ناموفق بود: '+e.message,'err');}
+
+ try{
+  status('در حال دریافت index.html از GitHub...');
+
+  const d=await api('GET');
+
+  sourceText=decodeBase64(d.content);
+  fileSha=d.sha;
+
+  $('shaShort').textContent=fileSha.slice(0,7);
+
+  parseWords();
+  loadConfigUI();
+  refreshList();
+
+  dirty=false;
+
+  status('اتصال موفق بود. فایل اصلی با موفقیت خوانده شد.','ok');
+
+ }catch(e){
+
+  status('اتصال ناموفق بود: '+e.message,'err');
+  throw e;
+ }
 }
+
+// ذخیره در GitHub
+
 async function saveCommit(message){
- if(!sourceText||!fileSha)throw new Error('ابتدا فایل را از GitHub بارگذاری کن.');
- status('در حال ثبت تغییرات در GitHub...');const d=await api('PUT',{message,content:encodeBase64(sourceText),sha:fileSha,branch:BRANCH});fileSha=d.content.sha;$('shaShort').textContent=fileSha.slice(0,7);dirty=false;status('تغییرات با موفقیت در GitHub ثبت شد. پس از پایان انتشار، برنامه اصلی به‌روزرسانی می‌شود.','ok');
+
+ if(!sourceText||!fileSha){
+  throw new Error('ابتدا فایل را از GitHub بارگذاری کن.');
+ }
+
+ status('در حال ثبت تغییرات در GitHub...');
+
+ const d=await api('PUT',{
+  message,
+  content:encodeBase64(sourceText),
+  sha:fileSha,
+  branch:BRANCH
+ });
+
+ fileSha=d.content.sha;
+
+ $('shaShort').textContent=fileSha.slice(0,7);
+
+ dirty=false;
+
+ status(
+  'تغییرات با موفقیت در GitHub ثبت شد. پس از پایان انتشار، برنامه اصلی به‌روزرسانی می‌شود.',
+  'ok'
+ );
 }
+
+// به‌روزرسانی واژه‌ها در کد اصلی
+
 function updateWordsInSource(){
+
  const re=/addWords\('([^']+)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*\);/g;
+
  let found=0;
+
  sourceText=sourceText.replace(re,(full,cat,...rest)=>{
+
   found++;
-  const updated=LEVELS.map(([level])=>wordRows.filter(w=>w.cat===cat&&w.level===level).map(w=>w.word).join('|'));
+
+  const updated=LEVELS.map(([level])=>
+   wordRows
+    .filter(w=>w.cat===cat&&w.level===level)
+    .map(w=>w.word)
+    .join('|')
+  );
+
   return "addWords('"+cat+"','"+updated[0]+"','"+updated[1]+"','"+updated[2]+"','"+updated[3]+"');";
  });
- if(!found) throw new Error('ساختار فهرست واژه‌ها در index.html با الگوی مورد انتظار مطابقت ندارد.');
+
+ if(!found){
+  throw new Error(
+   'ساختار فهرست واژه‌ها در index.html با الگوی مورد انتظار مطابقت ندارد.'
+  );
+ }
 }
-let autoTimer=null;
+
+// ثبت خودکار واژه‌ها
+
 async function autoSaveWords(){
- try{updateWordsInSource();await saveCommit('به‌روزرسانی واژه‌های پانتومیم');parseWords();refreshList();}
- catch(e){status('ثبت خودکار انجام نشد: '+e.message,'err');}
+
+ try{
+
+  updateWordsInSource();
+
+  await saveCommit('به‌روزرسانی واژه‌های پانتومیم');
+
+  parseWords();
+  refreshList();
+
+ }catch(e){
+
+  status('ثبت خودکار انجام نشد: '+e.message,'err');
+ }
 }
+
+let autoTimer=null;
+
+// ثبت خودکار تبلیغات و کانال
+
 function scheduleAutoSave(kind){
+
  clearTimeout(autoTimer);
- const label=kind==='ad'?'adAutoState':'channelAutoState';
+
+ const label=kind==='ad'
+  ?'adAutoState'
+  :'channelAutoState';
+
  $(label).textContent='در انتظار ثبت خودکار...';
+
  autoTimer=setTimeout(async()=>{
+
   try{
+
    if(kind==='ad'){
-    const a={enabled:$('adEnabled').checked,image:$('adImage').value.trim(),link:$('adLink').value.trim(),alt:$('adAlt').value.trim()};
-    if(a.enabled&&(!a.image||!a.link)){$(label).textContent='برای فعال‌سازی، تصویر و لینک را کامل کن.';return;}
+
+    const a={
+     enabled:$('adEnabled').checked,
+     image:$('adImage').value.trim(),
+     link:$('adLink').value.trim(),
+     alt:$('adAlt').value.trim()
+    };
+
+    if(a.enabled&&(!a.image||!a.link)){
+     $(label).textContent='برای فعال‌سازی، تصویر و لینک را کامل کن.';
+     return;
+    }
+
     writeConfig('ADVERTISEMENT_CONFIG',a);
+
    }else{
-    const c={enabled:$('channelEnabled').checked,title:$('channelTitle').value.trim(),description:$('channelDescription').value.trim(),actionText:$('channelAction').value.trim(),image:$('channelImage').value.trim(),link:$('channelLink').value.trim(),fallbackIcon:'🎭'};
+
+    const c={
+     enabled:$('channelEnabled').checked,
+     title:$('channelTitle').value.trim(),
+     description:$('channelDescription').value.trim(),
+     actionText:$('channelAction').value.trim(),
+     image:$('channelImage').value.trim(),
+     link:$('channelLink').value.trim(),
+     fallbackIcon:'🎭'
+    };
+
     writeConfig('OFFICIAL_CHANNEL_CONFIG',c);
    }
-   await saveCommit(kind==='ad'?'به‌روزرسانی تبلیغات پانتومیم':'به‌روزرسانی کانال رسمی پانتومیم');
+
+   await saveCommit(
+    kind==='ad'
+     ?'به‌روزرسانی تبلیغات پانتومیم'
+     :'به‌روزرسانی کانال رسمی پانتومیم'
+   );
+
    $(label).textContent='✓ خودکار در GitHub ثبت شد';
-  }catch(e){$(label).textContent='ثبت نشد: '+e.message;status('خطا در ذخیره خودکار: '+e.message,'err');}
+
+  }catch(e){
+
+   $(label).textContent='ثبت نشد: '+e.message;
+
+   status('خطا در ذخیره خودکار: '+e.message,'err');
+  }
+
  },900);
 }
-function init(){
- for(const [id,label] of CATEGORIES){$('newCat').add(new Option(label,id));$('filterCat').add(new Option(label,id));}
- document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
 
- $('searchWord').oninput=refreshList;$('filterCat').onchange=refreshList;
- $('addWordBtn').onclick=async()=>{const word=$('newWord').value.trim(),cat=$('newCat').value,level=$('newLevel').value;if(!word)return alert('اول واژه را بنویس.');if(wordRows.some(w=>w.cat===cat&&w.level===level&&w.word===word))return alert('این واژه قبلاً ثبت شده است.');wordRows.push({cat,level,word,index:0});$('newWord').value='';refreshList();status('واژه اضافه شد؛ در حال ثبت خودکار...');await autoSaveWords();};
- $('wordList').onclick=async e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');if(!edit&&!del)return;const [cat,level,encodedWord]=((edit||del).dataset.edit||(edit||del).dataset.del).split('|');const targetWord=decodeURIComponent(encodedWord);const row=wordRows.find(w=>w.cat===cat&&w.level===level&&w.word===targetWord);if(!row)return;if(edit){const value=prompt('واژه را ویرایش کن:',row.word);if(value===null)return;if(!value.trim())return alert('واژه خالی نمی‌تواند باشد.');row.word=value.trim();}else{if(!confirm('این واژه حذف شود؟'))return;wordRows=wordRows.filter(w=>w!==row);}refreshList();status('در حال ثبت تغییر...');await autoSaveWords();};
- ['adEnabled','adImage','adLink','adAlt'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>scheduleAutoSave('ad'));el.addEventListener('change',()=>scheduleAutoSave('ad'));});
- ['channelEnabled','channelTitle','channelAction','channelDescription','channelImage','channelLink'].forEach(id=>{const el=$(id);el.addEventListener('input',()=>scheduleAutoSave('channel'));el.addEventListener('change',()=>scheduleAutoSave('channel'));});
+// تنظیم تمام‌صفحه
+
+function applyImmersive(enabled){
+
+ document.body.classList.toggle('immersive',enabled);
+
+ $('immersiveEnabled').checked=enabled;
+
+ $('fullscreenState').textContent=
+  'وضعیت تمام‌صفحه: '+(enabled?'فعال':'خاموش');
+
+ $('fullscreenBtn').textContent=
+  enabled
+   ?'⤢ خروج از حالت تمام‌صفحه'
+   :'⛶ تمام‌صفحه';
+
+ try{
+  localStorage.setItem(
+   'pantomimeAdminImmersive',
+   enabled?'1':'0'
+  );
+ }catch(_){}
 }
+
+async function toggleFullscreen(enabled){
+
+ applyImmersive(enabled);
+
+ if(enabled){
+
+  try{
+
+   if(
+    !document.fullscreenElement &&
+    document.documentElement.requestFullscreen
+   ){
+    await document.documentElement.requestFullscreen();
+   }
+
+  }catch(_){
+   // در بعضی WebViewها Fullscreen API مسدود است.
+  }
+
+ }else{
+
+  try{
+   if(
+    document.fullscreenElement&&
+    document.exitFullscreen
+   ){
+    await document.exitFullscreen();
+   }
+  }catch(_){}
+ }
+}
+
+// مقداردهی اولیه
+
+function init(){
+
+ let savedImmersive=false;
+
+ try{
+  savedImmersive=
+   localStorage.getItem('pantomimeAdminImmersive')==='1';
+ }catch(_){}
+
+ applyImmersive(savedImmersive);
+
+ $('fullscreenBtn').onclick=()=>
+  toggleFullscreen(!document.body.classList.contains('immersive'));
+
+ $('immersiveEnabled').onchange=e=>
+  toggleFullscreen(e.target.checked);
+
+ $('exitFullscreenBtn').onclick=()=>
+  toggleFullscreen(false);
+
+ document.addEventListener('fullscreenchange',()=>{
+
+  if(
+   !document.fullscreenElement&&
+   document.body.classList.contains('immersive')
+  ){
+   applyImmersive(false);
+  }
+
+ });
+
+ // دسته‌بندی‌ها
+
+ for(const [id,label] of CATEGORIES){
+
+  $('newCat').add(new Option(label,id));
+  $('filterCat').add(new Option(label,id));
+ }
+
+ // تب‌ها
+
+ document.querySelectorAll('.tab').forEach(b=>{
+
+  b.onclick=()=>{
+
+   document.querySelectorAll('.tab').forEach(x=>
+    x.classList.toggle('active',x===b)
+   );
+
+   document.querySelectorAll('.section').forEach(x=>
+    x.classList.toggle('active',x.id===b.dataset.tab)
+   );
+  };
+
+ });
+
+ // جست‌وجو و فیلتر
+
+ $('searchWord').oninput=refreshList;
+ $('filterCat').onchange=refreshList;
+
+ // افزودن واژه
+
+ $('addWordBtn').onclick=async()=>{
+
+  const word=$('newWord').value.trim();
+  const cat=$('newCat').value;
+  const level=$('newLevel').value;
+
+  if(!word){
+   return alert('اول واژه را بنویس.');
+  }
+
+  if(wordRows.some(w=>
+   w.cat===cat&&w.level===level&&w.word===word
+  )){
+   return alert('این واژه قبلاً ثبت شده است.');
+  }
+
+  wordRows.push({
+   cat,
+   level,
+   word,
+   index:0
+  });
+
+  $('newWord').value='';
+
+  refreshList();
+
+  status('واژه اضافه شد؛ در حال ثبت خودکار...');
+
+  await autoSaveWords();
+ };
+
+ // ویرایش و حذف واژه
+
+ $('wordList').onclick=async e=>{
+
+  const edit=e.target.closest('[data-edit]');
+  const del=e.target.closest('[data-del]');
+
+  if(!edit&&!del)return;
+
+  const [cat,level,encodedWord]=
+   ((edit||del).dataset.edit||(edit||del).dataset.del).split('|');
+
+  const targetWord=decodeURIComponent(encodedWord);
+
+  const row=wordRows.find(w=>
+   w.cat===cat&&
+   w.level===level&&
+   w.word===targetWord
+  );
+
+  if(!row)return;
+
+  if(edit){
+
+   const value=prompt('واژه را ویرایش کن:',row.word);
+
+   if(value===null)return;
+
+   if(!value.trim()){
+    return alert('واژه خالی نمی‌تواند باشد.');
+   }
+
+   row.word=value.trim();
+
+  }else{
+
+   if(!confirm('این واژه حذف شود؟'))return;
+
+   wordRows=wordRows.filter(w=>w!==row);
+  }
+
+  refreshList();
+
+  status('در حال ثبت تغییر...');
+
+  await autoSaveWords();
+ };
+
+ // تغییرات تبلیغات
+
+ ['adEnabled','adImage','adLink','adAlt'].forEach(id=>{
+
+  const el=$(id);
+
+  el.addEventListener('input',()=>scheduleAutoSave('ad'));
+  el.addEventListener('change',()=>scheduleAutoSave('ad'));
+
+ });
+
+ // تغییرات کانال
+
+ [
+  'channelEnabled',
+  'channelTitle',
+  'channelAction',
+  'channelDescription',
+  'channelImage',
+  'channelLink'
+ ].forEach(id=>{
+
+  const el=$(id);
+
+  el.addEventListener('input',()=>scheduleAutoSave('channel'));
+  el.addEventListener('change',()=>scheduleAutoSave('channel'));
+
+ });
+
+}
+
 init();
-load();
+
+// ورود مدیر و بررسی رمز در Cloudflare
+
+$('loginForm').addEventListener('submit',async e=>{
+
+ e.preventDefault();
+
+ const pass=$('loginPassword').value;
+
+ if(!pass){
+  $('loginError').textContent='رمز عبور را وارد کن.';
+  return;
+ }
+
+ ADMIN_PASSWORD=pass;
+
+ $('loginButton').disabled=true;
+ $('loginButton').textContent='در حال بررسی...';
+ $('loginError').textContent='';
+
+ try{
+
+  await load();
+
+  if(sourceText&&fileSha){
+
+   $('loginGate').classList.add('hidden');
+
+   document.body.classList.remove('locked');
+
+   $('loginPassword').value='';
+
+  }else{
+
+   ADMIN_PASSWORD='';
+
+   $('loginError').textContent=
+    'ورود انجام نشد. رمز را بررسی کن و دوباره تلاش کن.';
+  }
+
+ }catch(err){
+
+  ADMIN_PASSWORD='';
+
+  $('loginError').textContent=err.message;
+
+ }finally{
+
+  $('loginButton').disabled=false;
+  $('loginButton').textContent='ورود به پنل';
+ }
+
+});
+
+$('loginPassword').focus();
 </script>
-</body></html>
+</body>
+</html>
