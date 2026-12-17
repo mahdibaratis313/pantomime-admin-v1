@@ -97,7 +97,7 @@ body.immersive .head{margin-bottom:14px}
   </div>
 </section>
 
-<p class="muted">پنل فقط فایل index.html را ویرایش می‌کند. این ابزار را به هیچ‌کس نده و توکن را در نسخه‌ای که منتشر می‌کنی قرار نده.</p>
+<p class="muted">پنل از طریق Cloudflare Worker به GitHub وصل می‌شود؛ توکن GitHub در Worker نگهداری می‌شود.</p>
 </div>
 <script>
 'use strict';
@@ -106,8 +106,9 @@ const OWNER='mahdibaratis313';
 const REPO='pantomime-eitaa3';
 const BRANCH='main';
 const FILE_PATH='index.html';
-// توکن Fine-grained ساخته‌شده را بین کوتیشن‌ها قرار بده؛ این فایل را عمومی نکن.
-const GITHUB_TOKEN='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';
+// آدرس Worker مدیریت‌شده در Cloudflare
+const WORKER_URL='https://pantomime-eitaa-api.mahdibarati-s313.workers.dev';
+let ADMIN_PASSWORD='';
 
 const CATEGORIES=[['animals','حیوانات'],['jobs','مشاغل'],['objects','اشیا و وسایل'],['food','خوراکی‌ها'],['sports','ورزش‌ها'],['nature','طبیعت'],['places','مکان‌ها'],['people','شخصیت‌ها'],['vehicles','وسایل نقلیه'],['proverbs','ضرب‌المثل‌ها'],['phrases','عبارت‌ها'],['arts','هنر و سرگرمی']];
 const LEVELS=[['easy','آسان'],['medium','متوسط'],['hard','سخت'],['very','خیلی سخت']];
@@ -118,16 +119,18 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function decodeBase64(b64){const bin=atob(b64.replace(/\s/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder('utf-8').decode(bytes);}
 function encodeBase64(str){const bytes=new TextEncoder().encode(str);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin);}
 async function api(method,body){
- const url=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`;
- const token=String(GITHUB_TOKEN||'').trim().replace(/^Bearer\\s+/i,'');
- const r=await fetch(url,{method,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
- const data=await r.json().catch(()=>({}));
- if(!r.ok){
-   if(r.status===401)throw new Error('توکن GitHub نامعتبر، منقضی یا لغوشده است (401 Bad credentials). یک Fine-grained token معتبر وارد کن.');
-   if(r.status===403)throw new Error('GitHub اجازه این عملیات را نداده است (403). مجوز Contents روی Read and write را بررسی کن.');
-   if(r.status===404)throw new Error('مخزن یا فایل پیدا نشد (404). نام مخزن، شاخه و مسیر فایل را بررسی کن.');
-   throw new Error(data.message||('خطای GitHub: '+r.status));
+ if(!ADMIN_PASSWORD){
+   ADMIN_PASSWORD=prompt('رمز مدیریت پنل را وارد کن:')||'';
+   if(!ADMIN_PASSWORD)throw new Error('رمز مدیریت وارد نشد.');
  }
+ const r=await fetch(WORKER_URL+'/admin/index.html',{
+   method,
+   headers:{'Accept':'application/json','Content-Type':'application/json','X-Admin-Password':ADMIN_PASSWORD},
+   body:body?JSON.stringify(body):undefined
+ });
+ const data=await r.json().catch(()=>({}));
+ if(r.status===401) { ADMIN_PASSWORD=''; throw new Error('رمز مدیریت اشتباه است. دوباره تلاش کن.'); }
+ if(!r.ok)throw new Error(data.message||('خطای Worker: '+r.status));
  return data;
 }
 function getBlock(name){const re=new RegExp('const '+name+'\\s*=\\s*\\{([\\s\\S]*?)\\n\\};');const m=sourceText.match(re);if(!m)throw new Error('بخش '+name+' در فایل پیدا نشد.');return m[0];}
