@@ -784,6 +784,8 @@ let sourceText='';
 let fileSha='';
 let wordRows=[];
 let dirty=false;
+let saveQueue=Promise.resolve();
+let lastSavedSource='';
 
 const $=id=>document.getElementById(id);
 
@@ -917,19 +919,15 @@ function readConfig(name){
 }
 
 function writeConfig(name,values){
-
  const keys=Object.keys(values);
-
- const body='const '+name+' = {\\n'+
-  keys.map(k=>
-   '  '+k+': '+
-   (typeof values[k]==='boolean'
-    ? values[k]
-    : JSON.stringify(values[k]))
-  ).join(',\\n')+
-  '\\n};';
-
- sourceText=sourceText.replace(getBlock(name),body);
+ const oldBlock=getBlock(name);
+ // خط جدید واقعی تولید می‌شود؛ بک‌اسلش و n به‌صورت متن خام وارد فایل نمی‌شوند.
+ const body=`const ${name} = {\n${keys.map(k=>
+  '  '+k+': '+(typeof values[k]==='boolean'?values[k]:JSON.stringify(values[k]))
+ ).join(',\n')}\n};`;
+ const updated=sourceText.replace(oldBlock,body);
+ if(updated===sourceText) throw new Error('بخش تنظیمات تغییر نکرد؛ ذخیره متوقف شد.');
+ sourceText=updated;
 }
 
 // خواندن واژه‌ها
@@ -1037,6 +1035,7 @@ async function load(){
   const d=await api('GET');
 
   sourceText=decodeBase64(d.content);
+  lastSavedSource=sourceText;
   fileSha=d.sha;
 
   $('shaShort').textContent=fileSha.slice(0,7);
@@ -1058,36 +1057,59 @@ async function load(){
 
 // ذخیره در GitHub
 
-async function saveCommit(message){
-
- if(!sourceText||!fileSha){
-  throw new Error('ابتدا فایل را از GitHub بارگذاری کن.');
+// بررسی سلامت فایل پیش از هر ارسال به GitHub
+function validateSourceBeforeSave(candidate){
+ if(typeof candidate!=='string'||candidate.length<1000) throw new Error('فایل اصلی خالی یا ناقص است؛ هیچ تغییری ثبت نشد.');
+ if(!/^\s*<!doctype\s+html/i.test(candidate)) throw new Error('ساختار DOCTYPE فایل معتبر نیست؛ ذخیره متوقف شد.');
+ if(!/<html\b/i.test(candidate)||!/<\/html\s*>/i.test(candidate)||!/<body\b/i.test(candidate)||!/<\/body\s*>/i.test(candidate)) throw new Error('ساختار اصلی HTML ناقص است؛ ذخیره متوقف شد.');
+ for(const marker of ['ADVERTISEMENT_CONFIG','OFFICIAL_CHANNEL_CONFIG','addWords(']){
+  if(!candidate.includes(marker)) throw new Error('بخش ضروری بازی پیدا نشد: '+marker+'؛ ذخیره متوقف شد.');
  }
+ const scripts=[...candidate.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+ if(!scripts.length) throw new Error('هیچ اسکریپت داخلی در فایل پیدا نشد؛ ذخیره متوقف شد.');
+ for(let i=0;i<scripts.length;i++){
+  const attrs=scripts[i][1]||'';
+  const code=scripts[i][2]||'';
+  if(/\bsrc\s*=/.test(attrs)||/\btype\s*=\s*["']application\/(?:json|ld\+json)["']/i.test(attrs)||/\btype\s*=\s*["']module["']/i.test(attrs)) continue;
+  if(!code.trim()) continue;
+  try{ new Function(code); }
+  catch(err){ throw new Error('خطای نحوی در اسکریپت شماره '+(i+1)+'؛ فایل به GitHub ارسال نشد. '+err.message); }
+ }
+}
 
- status('در حال ثبت تغییرات در GitHub...');
-
- const d=await api('PUT',{
-  message,
-  content:encodeBase64(sourceText),
-  sha:fileSha,
-  branch:BRANCH
+// صف‌بندی ذخیره‌ها مانع تداخل درخواست‌ها و استفاده از SHA قدیمی می‌شود.
+function saveCommit(message){
+ const task=saveQueue.then(async()=>{
+  if(!sourceText||!fileSha) throw new Error('ابتدا فایل را از GitHub بارگذاری کن.');
+  const candidate=sourceText;
+  validateSourceBeforeSave(candidate);
+  status('بررسی سلامت فایل موفق بود؛ در حال ثبت تغییرات در GitHub...');
+  const d=await api('PUT',{
+   message,
+   content:encodeBase64(candidate),
+   sha:fileSha,
+   branch:BRANCH
+  });
+  if(!d||!d.content||!d.content.sha) throw new Error('پاسخ GitHub معتبر نبود؛ SHA جدید دریافت نشد.');
+  fileSha=d.content.sha;
+  $('shaShort').textContent=fileSha.slice(0,7);
+  lastSavedSource=candidate;
+  dirty=sourceText!==candidate;
+  status('✓ کد پیش از ثبت بررسی شد و تغییرات در GitHub ذخیره شد. تاریخچه GitHub نیز نسخه‌های قبلی را نگه می‌دارد.','ok');
  });
-
- fileSha=d.content.sha;
-
- $('shaShort').textContent=fileSha.slice(0,7);
-
- dirty=false;
-
- status(
-  'تغییرات با موفقیت در GitHub ثبت شد. پس از پایان انتشار، برنامه اصلی به‌روزرسانی می‌شود.',
-  'ok'
- );
+ saveQueue=task.catch(()=>{});
+ return task;
 }
 
 // به‌روزرسانی واژه‌ها در کد اصلی
 
 function updateWordsInSource(){
+ // این نویسه‌ها جداکننده/ساختار رشته‌های بانک واژه‌اند؛ ثبتشان ممنوع است.
+ for(const row of wordRows){
+  if(!CATEGORIES.some(c=>c[0]===row.cat)) throw new Error('دسته‌بندی نامعتبر برای واژه: '+row.cat);
+  if(!LEVELS.some(l=>l[0]===row.level)) throw new Error('درجه سختی نامعتبر برای واژه: '+row.level);
+  if(/[|'\\\r\n]/.test(row.word)) throw new Error('این واژه دارای | یا نقل‌قول یا خط جدید است؛ برای جلوگیری از خرابی کد ثبت نشد.');
+ }
 
  const re=/addWords\('([^']+)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*,\s*'((?:\\.|[^'])*)'\s*\);/g;
 
@@ -1117,19 +1139,15 @@ function updateWordsInSource(){
 // ثبت خودکار واژه‌ها
 
 async function autoSaveWords(){
-
+ const before=sourceText;
  try{
-
   updateWordsInSource();
-
   await saveCommit('به‌روزرسانی واژه‌های پانتومیم');
-
   parseWords();
   refreshList();
-
  }catch(e){
-
-  status('ثبت خودکار انجام نشد: '+e.message,'err');
+  if(sourceText!==lastSavedSource) sourceText=before;
+  status('ثبت انجام نشد و فایل اصلی ارسال نشد: '+e.message,'err');
  }
 }
 
@@ -1149,6 +1167,7 @@ function scheduleAutoSave(kind){
 
  autoTimer=setTimeout(async()=>{
 
+  const before=sourceText;
   try{
 
    if(kind==='ad'){
@@ -1192,9 +1211,10 @@ function scheduleAutoSave(kind){
 
   }catch(e){
 
+   if(sourceText!==lastSavedSource) sourceText=before;
    $(label).textContent='ثبت نشد: '+e.message;
 
-   status('خطا در ذخیره خودکار: '+e.message,'err');
+   status('ذخیره متوقف شد تا فایل اصلی آسیب نبیند: '+e.message,'err');
   }
 
  },900);
